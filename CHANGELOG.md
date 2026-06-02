@@ -3,6 +3,10 @@ All notable changes to PhoneField will be documented in this file.
 
 ## [Unreleased]
 
+## [1.1.16] - 2026-06-02
+
+* d109c26 - Added sample phone number for Iran (IR)
+
 ## [1.1.15] - 2026-04-22
 
 * d2fa5ac - The package is compatible with PHP>=7.1
