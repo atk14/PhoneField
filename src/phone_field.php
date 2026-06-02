@@ -28,6 +28,7 @@ class PhoneField extends RegexField{
 		"IE" => "+353 X XXX XXXX",
 		"IL" => "+972 558 5556 42",
 		"IN" => "+91 123 4567 8910",
+		"IR" => "+98 XXX XXX XXXX",
 		"IT" => "+39 06 XXXXXXXX",
 		"JP" => "+81 123 5678 9101",
 		"KZ" => "+997 727 123 46",
