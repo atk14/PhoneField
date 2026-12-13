@@ -3,7 +3,10 @@ All notable changes to PhoneField will be documented in this file.
 
 ## [Unreleased]
 
-* Added `allowed_country_codes` option to restrict accepted phone numbers to one or more specific country codes
+## [1.1.17] - 2026-12-13
+
+* 8c84902 - Added `allowed_country_codes` option to restrict accepted phone numbers to specific countries
+* 3615515 - Fixed mismatched sample/help text when default_country_code is not in allowed_country_codes
 
 ## [1.1.16] - 2026-06-02
 
