@@ -76,6 +76,9 @@ class PhoneField extends RegexField{
 	public $allowed_country_codes = array();
 
 	function __construct($options = array()){
+		$has_explicit_initial = array_key_exists("initial",$options);
+		$has_explicit_sample_phone_number = !empty($options["sample_phone_number"]);
+
 		$options += array(
 			"error_messages" => array(),
 			"help_text" => _("Enter phone number in format %sample_phone_number%"),
@@ -142,6 +145,35 @@ class PhoneField extends RegexField{
 		}
 		if($allowed_country_codes && !$this->allowed_country_codes){
 			trigger_error('PhoneField: "allowed_country_codes" resolved to an empty set, falling back to no restriction');
+		}
+
+		// Keep the prefilled value and the sample/help/error text consistent with what's actually accepted:
+		// if "default_country_code" isn't one of the "allowed_country_codes", fall back to the first allowed one.
+		if($this->allowed_country_codes){
+			$dcc_digits = preg_replace('/^\+/','',(string)$this->default_country_code);
+			if(!in_array($dcc_digits,$this->allowed_country_codes,true)){
+				$new_dcc = "+".$this->allowed_country_codes[0];
+				trigger_error(sprintf(
+					'PhoneField: "default_country_code" (%s) is not included in "allowed_country_codes", using "%s" instead',
+					$this->default_country_code!=="" ? $this->default_country_code : '""',
+					$new_dcc
+				));
+				$this->default_country_code = $new_dcc;
+
+				if(!$has_explicit_initial){
+					$options["initial"] = $new_dcc." ";
+				}
+
+				if(!$has_explicit_sample_phone_number){
+					$sample_phone_number = $new_dcc;
+					foreach(self::$SAMPLE_PHONE_NUMBERS as $sample){
+						if(preg_replace('/ .*/','',$sample)===$new_dcc){
+							$sample_phone_number = $sample;
+							break;
+						}
+					}
+				}
+			}
 		}
 
 		$regex = '/^\+[1-9][0-9]{0,3}\.[0-9]{6,12}$/';

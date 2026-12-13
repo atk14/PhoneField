@@ -164,13 +164,16 @@ class TcPhoneField extends TcBase {
 		$err = $this->assertInvalid("+420.605123456");
 		$this->assertEquals("Enter valid phone number (+386 1 XXX XX XX)",$err);
 
-		// Restricting to a single country code given as a string
+		// Restricting to a single country code given as a string, different from default_country_code:
+		// the field falls back to the allowed country for the prefill value and the sample/help/error text
 
 		$this->field = new PhoneField(array("default_country_code" => "SI", "allowed_country_codes" => "HR"));
 		$this->assertEquals(array("385"),$this->field->allowed_country_codes);
+		$this->assertEquals("+385",$this->field->default_country_code);
+		$this->assertEquals("Enter phone number in format +385 43 XXX XXXX",$this->field->help_text);
 
 		$err = $this->assertInvalid("+386.311234567");
-		$this->assertEquals("Enter valid phone number (+386 1 XXX XX XX)",$err);
+		$this->assertEquals("Enter valid phone number (+385 43 XXX XXXX)",$err);
 
 		$this->_testValidValues([
 			"+385.431234567" => "+385.431234567",
@@ -189,6 +192,18 @@ class TcPhoneField extends TcBase {
 
 		$err = $this->assertInvalid("+420.605123456");
 		$this->assertEquals("Enter valid phone number (+386 1 XXX XX XX)",$err);
+
+		// Explicit "initial" and "sample_phone_number" are not overridden by the default_country_code fallback
+
+		$this->field = new PhoneField(array(
+			"default_country_code" => "SI",
+			"allowed_country_codes" => "HR",
+			"initial" => "custom-initial",
+			"sample_phone_number" => "custom-sample",
+		));
+		$this->assertEquals("+385",$this->field->default_country_code);
+		$this->assertEquals("custom-initial",$this->field->initial);
+		$this->assertEquals("Enter phone number in format custom-sample",$this->field->help_text);
 
 		// Not set -> no restriction (any recognized country code is accepted), the default behavior
 
