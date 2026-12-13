@@ -3,6 +3,8 @@ All notable changes to PhoneField will be documented in this file.
 
 ## [Unreleased]
 
+* Added `allowed_country_codes` option to restrict accepted phone numbers to one or more specific country codes
+
 ## [1.1.16] - 2026-06-02
 
 * d109c26 - Added sample phone number for Iran (IR)

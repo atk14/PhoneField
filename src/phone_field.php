@@ -73,6 +73,7 @@ class PhoneField extends RegexField{
 
 
 	public $default_country_code;
+	public $allowed_country_codes = array();
 
 	function __construct($options = array()){
 		$options += array(
@@ -81,6 +82,7 @@ class PhoneField extends RegexField{
 			"null_empty_output" => true,
 			"default_country_code" => PHONE_FIELD_DEFAULT_COUNTRY_CODE, // "421" or "+420" or even "CZ", "SK", "AT"...
 			"sample_phone_number" => PHONE_FIELD_SAMPLE_PHONE_NUMBER,
+			"allowed_country_codes" => null, // true, "SI", "+386" or array("SI","HR") - restricts accepted numbers to these country codes only
 		);
 
 		if(preg_match('/^[A-Z]{2}$/',(string)$options["default_country_code"])){
@@ -111,8 +113,44 @@ class PhoneField extends RegexField{
 		$sample_phone_number = $options["sample_phone_number"];
 		unset($options["sample_phone_number"]);
 
+		$allowed_country_codes = $options["allowed_country_codes"];
+		unset($options["allowed_country_codes"]);
+
+		if($allowed_country_codes===true){
+			$allowed_country_codes = array($this->default_country_code);
+		}elseif(!$allowed_country_codes){
+			$allowed_country_codes = array();
+		}elseif(!is_array($allowed_country_codes)){
+			$allowed_country_codes = array($allowed_country_codes);
+		}
+
+		$this->allowed_country_codes = array();
+		foreach($allowed_country_codes as $code){
+			$code = (string)$code;
+			if(preg_match('/^[A-Z]{2}$/',$code)){
+				if(!isset(self::$SAMPLE_PHONE_NUMBERS[$code])){
+					trigger_error(sprintf('PhoneField: Sample phone number not set for country "%s", ignoring it in "allowed_country_codes"',$code));
+					continue;
+				}
+				$code = preg_replace('/^\+/','',preg_replace('/ .*/','',self::$SAMPLE_PHONE_NUMBERS[$code]));
+			}else{
+				$code = preg_replace('/^\+/','',$code);
+			}
+			if($code!=="" && !in_array($code,$this->allowed_country_codes)){
+				$this->allowed_country_codes[] = $code;
+			}
+		}
+		if($allowed_country_codes && !$this->allowed_country_codes){
+			trigger_error('PhoneField: "allowed_country_codes" resolved to an empty set, falling back to no restriction');
+		}
+
+		$regex = '/^\+[1-9][0-9]{0,3}\.[0-9]{6,12}$/';
+		if($this->allowed_country_codes){
+			$regex = '/^\+('.join('|',array_map(function($code){ return preg_quote($code,'/'); },$this->allowed_country_codes)).')\.[0-9]{6,12}$/';
+		}
+
 		// TODO: jsou cisla, ktera zacinaji nulou: +044.1425838079
-		parent::__construct('/^\+[1-9][0-9]{0,3}\.[0-9]{6,12}$/',$options);
+		parent::__construct($regex,$options);
 
 		foreach($this->messages as $k => &$v){
 			$v = str_replace("%sample_phone_number%",$sample_phone_number,$v);
