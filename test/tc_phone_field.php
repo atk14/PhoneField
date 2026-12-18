@@ -167,7 +167,10 @@ class TcPhoneField extends TcBase {
 		// Restricting to a single country code given as a string, different from default_country_code:
 		// the field falls back to the allowed country for the prefill value and the sample/help/error text
 
-		$this->field = new PhoneField(array("default_country_code" => "SI", "allowed_country_codes" => "HR"));
+		$this->field = $this->_assertNotice(
+			'PhoneField: "default_country_code" (+386) is not included in "allowed_country_codes", using "+385" instead',
+			function(){ return new PhoneField(array("default_country_code" => "SI", "allowed_country_codes" => "HR")); }
+		);
 		$this->assertEquals(array("385"),$this->field->allowed_country_codes);
 		$this->assertEquals("+385",$this->field->default_country_code);
 		$this->assertEquals("Enter phone number in format +385 43 XXX XXXX",$this->field->help_text);
@@ -195,12 +198,15 @@ class TcPhoneField extends TcBase {
 
 		// Explicit "initial" and "sample_phone_number" are not overridden by the default_country_code fallback
 
-		$this->field = new PhoneField(array(
-			"default_country_code" => "SI",
-			"allowed_country_codes" => "HR",
-			"initial" => "custom-initial",
-			"sample_phone_number" => "custom-sample",
-		));
+		$this->field = $this->_assertNotice(
+			'PhoneField: "default_country_code" (+386) is not included in "allowed_country_codes", using "+385" instead',
+			function(){ return new PhoneField(array(
+				"default_country_code" => "SI",
+				"allowed_country_codes" => "HR",
+				"initial" => "custom-initial",
+				"sample_phone_number" => "custom-sample",
+			)); }
+		);
 		$this->assertEquals("+385",$this->field->default_country_code);
 		$this->assertEquals("custom-initial",$this->field->initial);
 		$this->assertEquals("Enter phone number in format custom-sample",$this->field->help_text);
@@ -255,5 +261,22 @@ class TcPhoneField extends TcBase {
 			$cleaned_phone = $this->assertValid($input);
 			$this->assertTrue($phone === $cleaned_phone);
 		}
+	}
+
+	// Runs $fn() while capturing the E_USER_NOTICE it's expected to trigger_error(),
+	// so the expectation is asserted instead of leaking as an unhandled PHPUnit notice.
+	function _assertNotice($expected_message,$fn){
+		$triggered_message = null;
+		set_error_handler(function($errno,$errstr) use (&$triggered_message){
+			$triggered_message = $errstr;
+			return true;
+		}, E_USER_NOTICE);
+		try {
+			$result = $fn();
+		} finally {
+			restore_error_handler();
+		}
+		$this->assertEquals($expected_message,$triggered_message);
+		return $result;
 	}
 }
