@@ -3,6 +3,10 @@ All notable changes to PhoneField will be documented in this file.
 
 ## [Unreleased]
 
+## [1.1.18] - 2026-12-18
+
+* 7a31e82 - SI hint improved
+
 ## [1.1.17] - 2026-12-13
 
 * 8c84902 - Added `allowed_country_codes` option to restrict accepted phone numbers to specific countries
