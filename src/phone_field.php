@@ -47,7 +47,7 @@ class PhoneField extends RegexField{
 		"RU" => "+7 123 4567 901",
 		"SE" => "+46 XX XX XX XX",
 		"SG" => "+65 XXXX XXXX",
-		"SI" => "+386 1 XXX XX XX",
+		"SI" => "+386 X XXX XX XX",
 		"SK" => "+421 905 123456",
 		"SM" => "+378 XXXXXX",
 		"TN" => "+216 98123456",
