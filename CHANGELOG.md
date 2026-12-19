@@ -3,6 +3,10 @@ All notable changes to PhoneField will be documented in this file.
 
 ## [Unreleased]
 
+## [1.2] - 2026-12-19
+
+* 231c987 - Added `country_code_resolver` option to compute `default_country_code` dynamically (e.g. by the visitor's IP via GeoIP)
+
 ## [1.1.18] - 2026-12-18
 
 * 7a31e82 - SI hint improved
