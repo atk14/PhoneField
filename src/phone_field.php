@@ -78,6 +78,7 @@ class PhoneField extends RegexField{
 	function __construct($options = array()){
 		$has_explicit_initial = array_key_exists("initial",$options);
 		$has_explicit_sample_phone_number = !empty($options["sample_phone_number"]);
+		$has_explicit_default_country_code = array_key_exists("default_country_code",$options);
 
 		$options += array(
 			"error_messages" => array(),
@@ -86,7 +87,19 @@ class PhoneField extends RegexField{
 			"default_country_code" => PHONE_FIELD_DEFAULT_COUNTRY_CODE, // "421" or "+420" or even "CZ", "SK", "AT"...
 			"sample_phone_number" => PHONE_FIELD_SAMPLE_PHONE_NUMBER,
 			"allowed_country_codes" => null, // true, "SI", "+386" or array("SI","HR") - restricts accepted numbers to these country codes only
+			"country_code_resolver" => function(){ return PHONE_FIELD_DEFAULT_COUNTRY_CODE; }, // callable: function(){ return "CZ"; } - called to determine "default_country_code" (e.g. by the visitor's IP via GeoIP) unless "default_country_code" was explicitly passed
 		);
+
+		$country_code_resolver = $options["country_code_resolver"];
+		unset($options["country_code_resolver"]);
+
+		if(!$has_explicit_default_country_code && $country_code_resolver){
+			if(!is_callable($country_code_resolver)){
+				trigger_error('PhoneField: "country_code_resolver" is not callable, ignoring it');
+			}elseif($resolved = call_user_func($country_code_resolver)){
+				$options["default_country_code"] = $resolved;
+			}
+		}
 
 		if(preg_match('/^[A-Z]{2}$/',(string)$options["default_country_code"])){
 			$country = $options["default_country_code"];

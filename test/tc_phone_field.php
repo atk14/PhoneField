@@ -221,6 +221,55 @@ class TcPhoneField extends TcBase {
 		]);
 	}
 
+	function test_country_code_resolver(){
+		// With nothing passed, the default resolver returns PHONE_FIELD_DEFAULT_COUNTRY_CODE
+
+		$this->field = new PhoneField();
+		$this->assertEquals("+420",$this->field->default_country_code);
+
+		// Resolver supplies "default_country_code" when it's not explicitly passed
+
+		$this->field = new PhoneField(array(
+			"country_code_resolver" => function(){ return "SK"; },
+		));
+		$this->assertEquals("+421",$this->field->default_country_code);
+		$this->assertEquals("Enter phone number in format +421 905 123456",$this->field->help_text);
+
+		// Explicit "default_country_code" takes precedence, resolver is not even called
+
+		$this->field = new PhoneField(array(
+			"default_country_code" => "AT",
+			"country_code_resolver" => function(){ throw new Exception("should not be called"); },
+		));
+		$this->assertEquals("+43",$this->field->default_country_code);
+
+		// A falsy return value falls back to the regular default
+
+		$this->field = new PhoneField(array(
+			"country_code_resolver" => function(){ return null; },
+		));
+		$this->assertEquals("+420",$this->field->default_country_code);
+
+		// Resolved country code also plays along with "allowed_country_codes"
+
+		$this->field = $this->_assertNotice(
+			'PhoneField: "default_country_code" (+386) is not included in "allowed_country_codes", using "+385" instead',
+			function(){ return new PhoneField(array(
+				"country_code_resolver" => function(){ return "SI"; },
+				"allowed_country_codes" => "HR",
+			)); }
+		);
+		$this->assertEquals("+385",$this->field->default_country_code);
+
+		// A non-callable resolver is ignored with a notice, falling back to the regular default
+
+		$this->field = $this->_assertNotice(
+			'PhoneField: "country_code_resolver" is not callable, ignoring it',
+			function(){ return new PhoneField(array("country_code_resolver" => "not_a_real_function")); }
+		);
+		$this->assertEquals("+420",$this->field->default_country_code);
+	}
+
 	function test__get_sample_by_phone_number(){
 		$pf = new PhoneField();
 

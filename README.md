@@ -36,6 +36,7 @@ Usage
           // "allowed_country_codes" => true, // restrict to the "default_country_code" only
           // "allowed_country_codes" => "SI", // restrict to Slovenian numbers only
           // "allowed_country_codes" => ["SI","HR"], // restrict to Slovenian or Croatian numbers
+          // "country_code_resolver" => function(){ return my_geoip_lookup_by_ip($request->getRemoteAddr()); },
         ]));
 
         // ...
@@ -48,6 +49,18 @@ number shown in the help/error texts. Set `allowed_country_codes` to restrict
 which country code(s) are actually accepted - it takes `true` (only
 `default_country_code`), a single ISO-2 code or `+`-prefixed dialing code, or
 an array of them.
+
+Pass `country_code_resolver` to compute `default_country_code`
+dynamically instead of hard-coding it - e.g. to prefill the country based on
+the visitor's IP address via a GeoIP lookup of your choice. It's a callable
+taking no arguments and returning the same formats `default_country_code`
+accepts (ISO-2 code, bare dialing code or `+`-prefixed one), or a falsy value
+to fall back to the `default_country_code` option/`PHONE_FIELD_DEFAULT_COUNTRY_CODE`
+default. It's ignored when `default_country_code` is explicitly passed.
+`PhoneField` has no opinion on how you determine the IP or perform the
+lookup - that's entirely up to the resolver callback. By default it's
+`function(){ return PHONE_FIELD_DEFAULT_COUNTRY_CODE; }`, i.e. the same
+constant used otherwise.
 
 License
 -------
